@@ -100,7 +100,7 @@
     <a class="brand" href="#home"><span class="brand-mark">DS</span><span>DENZ<span style="color:#66cfff">SKIBIDI</span></span></a>
     <button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button>
     <nav class="navlinks" id="navLinks">
-      <a href="#home">Beranda</a><a href="#layanan">Layanan</a><a href="#paket">Paket</a><a href="#pesanan">Cek Pesanan</a><a href="#tentang">Tentang</a>
+      <a href="#home">Beranda</a><a href="#layanan">Layanan</a><a href="#paket">Paket</a><a href="#pembayaran">Pembayaran</a><a href="#pesanan">Cek Pesanan</a><a href="#tentang">Tentang</a>
     </nav>
   </div>
 </header>
@@ -150,6 +150,33 @@
     <div class="section-head"><div><h2>Paket Joki Kontak</h2><p>Pilih durasi layanan yang kamu butuhkan.</p></div></div>
     <div class="notice">⚠ Gunakan layanan promosi hanya untuk kontak yang kamu miliki izin untuk menghubunginya. Hindari pesan berulang yang tidak diminta.</div>
     <div class="package-grid" id="packageGrid"></div>
+  </section>
+
+
+  <section class="wrap" id="pembayaran">
+    <div class="section-head"><div><h2>Pembayaran QRIS</h2><p>Scan QRIS DANA Bisnis untuk menyelesaikan pembayaran.</p></div></div>
+    <div class="track-grid">
+      <div class="panel" style="text-align:center">
+        <span class="tag">PEMBAYARAN MANUAL</span><h3>QRIS DENZSKIBIDI</h3>
+        <div style="margin:16px auto;padding:18px;max-width:290px;aspect-ratio:1;background:#f5f8fc;border:5px solid #68cfff;border-radius:18px;color:#18324d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+          <div style="font-size:58px">▦</div><strong style="font-size:18px">QRIS KAMU DI SINI</strong>
+          <small style="line-height:1.5">Ganti kotak ini dengan gambar QRIS DANA Bisnis milikmu.</small>
+        </div>
+        <p class="muted" style="font-size:13px">Pastikan nama merchant dan nominal sudah benar sebelum membayar.</p>
+      </div>
+      <div class="panel"><h3>Petunjuk pembayaran</h3>
+        <div class="field"><label for="paymentAmount">Nominal tagihan (Rp)</label><input id="paymentAmount" type="number" min="1" placeholder="Contoh: 15000"></div>
+        <button class="btn btn-ghost btn-wide" id="copyAmount">Salin Nominal</button>
+        <div class="steps" style="margin-top:20px">
+          <div class="step"><span class="step-no">1</span><div><strong>Buka aplikasi pembayaran</strong><p>Gunakan DANA atau aplikasi lain yang mendukung QRIS.</p></div></div>
+          <div class="step"><span class="step-no">2</span><div><strong>Scan QRIS</strong><p>Masukkan nominal sesuai tagihan jika QRIS statis meminta nominal.</p></div></div>
+          <div class="step"><span class="step-no">3</span><div><strong>Konfirmasi ke admin</strong><p>Kirim bukti pembayaran untuk diperiksa secara manual.</p></div></div>
+        </div>
+        <a class="btn btn-primary btn-wide" style="margin-top:18px" id="paymentWhatsapp" href="https://wa.me/" target="_blank" rel="noopener">Konfirmasi Pembayaran via WhatsApp →</a>
+        <p class="toast" id="paymentToast" role="status"></p>
+        <p class="muted" style="font-size:12px;margin-top:12px">Pembayaran belum diverifikasi otomatis. Jangan menganggap pesanan lunas sebelum admin memeriksa transaksi.</p>
+      </div>
+    </div>
   </section>
 
   <section class="wrap" id="pesanan">
@@ -261,6 +288,21 @@
   };
   document.getElementById("menuBtn").onclick=()=>document.getElementById("navLinks").classList.toggle("open");
   document.querySelectorAll(".navlinks a").forEach(a=>a.addEventListener("click",()=>document.getElementById("navLinks").classList.remove("open")));
+
+  document.getElementById("copyAmount").onclick=()=>{
+    const amount=document.getElementById("paymentAmount").value.trim();
+    const toast=document.getElementById("paymentToast"); toast.style.display="block";
+    if(!amount || Number(amount)<=0){toast.textContent="Masukkan nominal tagihan terlebih dahulu.";return}
+    if(navigator.clipboard?.writeText) navigator.clipboard.writeText(String(amount)).catch(()=>{});
+    toast.textContent="Nominal Rp"+Number(amount).toLocaleString("id-ID")+" siap disalin.";
+  };
+  document.getElementById("paymentWhatsapp").onclick=(e)=>{
+    const adminNumber="628xxxxxxxxxx";
+    if(adminNumber==="628xxxxxxxxxx"){e.preventDefault();alert("Edit index.html dan ganti 628xxxxxxxxxx dengan nomor WhatsApp admin.");return}
+    const amount=document.getElementById("paymentAmount").value.trim();
+    e.currentTarget.href="https://wa.me/"+adminNumber+"?text="+encodeURIComponent("Halo admin DenzSkibidi, saya ingin konfirmasi pembayaran QRIS. Nominal: Rp"+(Number(amount)||0).toLocaleString("id-ID")+". Saya akan mengirim bukti pembayaran.");
+  };
+
   document.getElementById("year").textContent=new Date().getFullYear();
 </script>
 </body>
